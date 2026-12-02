@@ -70,6 +70,9 @@ const AdminDashboard: React.FC = () => {
   const sectionManageMatch = useMatch("/admin/courses/:courseId/sections");
   const moduleManageMatch = useMatch("/admin/courses/:courseId/sections/:sectionId/modules");
   const categoryEditMatch = useMatch("/admin/categories/:categoryId");
+  const usersMatch = useMatch("/admin/users");
+  const categoriesMatch = useMatch("/admin/categories");
+  const announcementsMatch = useMatch("/admin/announcements");
 
   const activeView: AdminView = courseEditMatch
     ? "course-edit"
@@ -79,7 +82,13 @@ const AdminDashboard: React.FC = () => {
         ? "module-manage"
         : categoryEditMatch
           ? "category-edit"
-          : "overview";
+          : usersMatch
+            ? "user-manage"
+            : categoriesMatch
+              ? "category-manage"
+              : announcementsMatch
+                ? "announcement-manage"
+                : "overview";
 
   const viewPaths: Record<AdminView, string> = {
     overview: "/admin",

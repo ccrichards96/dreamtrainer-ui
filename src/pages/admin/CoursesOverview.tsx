@@ -371,70 +371,86 @@ const CoursesOverview: React.FC<CoursesOverviewProps> = ({
                 ))}
               </div>
 
-              {/* Desktop table */}
-              <div className="hidden md:block overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              {/* Desktop / tablet table — fixed layout, columns collapse by breakpoint so it never scrolls sideways:
+                  md: Course + Actions (icon-only) · lg: + Created · xl: + Description, labelled actions */}
+              <div className="hidden md:block">
+                <table className="w-full table-fixed">
+                  <thead>
+                    <tr className="border-b border-gray-200">
+                      <th className="text-left py-3 px-4 lg:px-6 text-sm font-semibold text-gray-600">
                         Course
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="hidden xl:table-cell text-left py-3 px-6 text-sm font-semibold text-gray-600">
                         Description
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="hidden lg:table-cell w-32 text-left py-3 px-6 text-sm font-semibold text-gray-600">
                         Created
                       </th>
-                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      <th className="w-40 xl:w-80 text-left py-3 px-4 lg:px-6 text-sm font-semibold text-gray-600">
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
+                  <tbody>
                     {filteredCourses.map((course) => (
-                      <tr key={course.id} className="hover:bg-gray-50">
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-start gap-3">
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">
-                                {course.name}
-                              </div>
-                              <div className="text-sm text-gray-500">
-                                ID: {course.id.slice(0, 8)}...
-                              </div>
-                            </div>
+                      <tr
+                        key={course.id}
+                        className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+                      >
+                        <td className="py-4 px-4 lg:px-6 align-top">
+                          <div className="text-sm font-medium text-gray-900 break-words">
+                            {course.name}
                           </div>
+                          <div className="text-xs text-gray-400 mt-0.5">
+                            ID: {course.id.slice(0, 8)}…
+                            <span className="lg:hidden">
+                              {" · "}
+                              {new Date(course.createdAt).toLocaleDateString()}
+                            </span>
+                          </div>
+                          {/* Description folds under the name until the column appears at xl */}
+                          {course.description && (
+                            <p className="xl:hidden text-xs text-gray-500 mt-1 line-clamp-2">
+                              {course.description}
+                            </p>
+                          )}
                         </td>
-                        <td className="px-4 sm:px-6 py-4">
-                          <div className="text-sm text-gray-900 max-w-xs truncate">
+                        <td className="hidden xl:table-cell py-4 px-6 align-top">
+                          <p className="text-sm text-gray-600 line-clamp-2">
                             {course.description || "No description"}
-                          </div>
+                          </p>
                         </td>
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="hidden lg:table-cell py-4 px-6 align-top text-sm text-gray-500">
                           {new Date(course.createdAt).toLocaleDateString()}
                         </td>
-                        <td className="px-4 sm:px-6 py-4 whitespace-nowrap text-sm font-medium">
-                          <div className="flex items-center gap-2">
+                        <td className="py-4 px-4 lg:px-6 align-top text-sm font-medium">
+                          <div className="flex items-center gap-1 xl:gap-3">
                             <button
                               onClick={() => navigate(`/admin/courses/${course.id}`)}
-                              className="text-blue-600 hover:text-blue-900 flex items-center gap-1 disabled:opacity-50"
+                              title="Edit"
+                              aria-label={`Edit ${course.name}`}
+                              className="p-2 xl:p-0 rounded-lg hover:bg-blue-50 xl:hover:bg-transparent text-blue-600 hover:text-blue-900 flex items-center gap-1"
                             >
                               <Edit3 className="w-4 h-4" />
-                              Edit
+                              <span className="hidden xl:inline">Edit</span>
                             </button>
                             <button
                               onClick={() => navigate(`/admin/courses/${course.id}/sections`)}
-                              className="text-green-600 hover:text-green-900 flex items-center gap-1 disabled:opacity-50"
+                              title="Sections"
+                              aria-label={`Manage sections for ${course.name}`}
+                              className="p-2 xl:p-0 rounded-lg hover:bg-green-50 xl:hover:bg-transparent text-green-600 hover:text-green-900 flex items-center gap-1"
                             >
                               <Layers className="w-4 h-4" />
-                              Sections
+                              <span className="hidden xl:inline">Sections</span>
                             </button>
                             <button
                               onClick={() => setCourseToDelete(course)}
-                              className="text-red-600 hover:text-red-900 flex items-center gap-1 disabled:opacity-50"
+                              title="Delete"
+                              aria-label={`Delete ${course.name}`}
+                              className="p-2 xl:p-0 rounded-lg hover:bg-red-50 xl:hover:bg-transparent text-red-600 hover:text-red-900 flex items-center gap-1"
                             >
                               <Trash2 className="w-4 h-4" />
-                              Delete
+                              <span className="hidden xl:inline">Delete</span>
                             </button>
                           </div>
                         </td>
