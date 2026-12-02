@@ -1,21 +1,21 @@
 import { useNavigate } from "react-router-dom";
 import { BookOpen, ArrowRight, Play } from "lucide-react";
-import type { Course } from "../../types/modules";
-import type { CourseEnrollment } from "../../types/enrollment";
+import { CourseStatus } from "../../types/modules";
+import { Course } from "../../types/modules";
+
+const truncate = (text: string, max: number) =>
+  text.length > max ? `${text.slice(0, max).trimEnd()}...` : text;
 
 interface AllCoursesViewProps {
   courses: Course[];
-  enrollments?: CourseEnrollment[];
+  /** IDs of courses the current user is enrolled in (shown with an "Enrolled" badge). */
+  enrolledCourseIds?: string[];
 }
 
-export const AllCoursesView = ({ courses, enrollments = [] }: AllCoursesViewProps) => {
+export const AllCoursesView = ({ courses, enrolledCourseIds: enrolledIds = [] }: AllCoursesViewProps) => {
   const navigate = useNavigate();
 
-  // Create a Set of enrolled course IDs for quick lookup
-  // An enrollment exists if it has a courseId and is not deleted
-  const enrolledCourseIds = new Set(
-    enrollments.filter((e) => e.courseId && !e.deletedAt).map((e) => e.courseId)
-  );
+  const enrolledCourseIds = new Set(enrolledIds);
 
   const handleCourseClick = (course: Course) => {
     if (enrolledCourseIds.has(course.id)) {
@@ -64,12 +64,27 @@ export const AllCoursesView = ({ courses, enrollments = [] }: AllCoursesViewProp
                     </div>
                   </div>
                 )}
-                {/* Enrolled badge */}
-                {isEnrolled && (
-                  <div className="absolute top-3 left-3 px-3 py-1 bg-blue-700 text-white text-xs font-semibold rounded-full">
-                    Enrolled
-                  </div>
-                )}
+                {/* Badges */}
+                <div className="absolute top-3 left-3 flex items-center gap-2">
+                  {/* Live badge */}
+                  {course.status === CourseStatus.PUBLISHED && (
+                    <div className="px-3 py-1 bg-green-600 text-white text-xs font-semibold rounded-full">
+                      Live
+                    </div>
+                  )}
+                  {/* Enrolled badge */}
+                  {isEnrolled && (
+                    <div className="px-3 py-1 bg-blue-700 text-white text-xs font-semibold rounded-full">
+                      Enrolled
+                    </div>
+                  )}
+                  {/* Waitlist badge */}
+                  {!isEnrolled && course.status === CourseStatus.WAITLIST && (
+                    <div className="px-3 py-1 bg-purple-600 text-white text-xs font-semibold rounded-full">
+                      Waitlist
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Right side - Content */}
@@ -77,8 +92,8 @@ export const AllCoursesView = ({ courses, enrollments = [] }: AllCoursesViewProp
                 {/* Title and subtitle */}
                 <div className="mb-4">
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">{course.name}</h2>
-                  <p className="text-sm text-gray-600">
-                    {course.description || "A comprehensive course to master your skills"}
+                  <p className="text-xl text-gray-600">
+                    {truncate(course.description || "A comprehensive course to master your skills", 500)}
                   </p>
                 </div>
 

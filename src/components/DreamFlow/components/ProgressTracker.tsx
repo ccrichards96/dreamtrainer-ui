@@ -203,13 +203,13 @@ const ProgressTracker: React.FC<ProgressTrackerProps> = ({
         </motion.div>
       </div>
 
-      {/* ── Mobile: floating "View My Progress" button (< lg) ── */}
+      {/* ── Mobile: floating "View My Section Modules" button (< lg) ── */}
       <button
         className="lg:hidden fixed bottom-6 right-4 z-40 flex items-center gap-2 bg-indigo-600 text-white text-sm font-semibold px-5 py-3 rounded-full shadow-lg hover:bg-indigo-700 active:scale-95 transition-all"
         onClick={() => setIsMobileOpen(true)}
       >
         <BarChart2 size={16} />
-        View My Progress
+        View My Section Modules
       </button>
 
       {/* ── Mobile bottom sheet drawer ── */}
