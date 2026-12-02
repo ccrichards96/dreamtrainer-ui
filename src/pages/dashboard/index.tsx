@@ -942,15 +942,6 @@ function DashboardContent({ slug, audience }: CourseDashboardProps) {
             className="mb-8"
           >
             <div className="bg-white rounded-2xl shadow-lg">
-              <div className="p-8 border-b border-gray-100">
-                <h2 className="text-2xl font-semibold text-gray-900 mb-2">
-                  {currentCourse?.name || "Learning Modules"}
-                </h2>
-                <p className="text-gray-600">
-                  {currentCourse?.description ||
-                    "Progress through your certification modules with interactive content and guided tutorials."}
-                </p>
-              </div>
               <div className="p-4">
                 <DreamFlow
                   onComplete={handleCourseComplete}

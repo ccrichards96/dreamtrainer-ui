@@ -64,24 +64,27 @@ export const AllCoursesView = ({ courses, enrolledCourseIds: enrolledIds = [] }:
                     </div>
                   </div>
                 )}
-                {/* Enrolled badge */}
-                {isEnrolled && (
-                  <div className="absolute top-3 left-3 px-3 py-1 bg-blue-700 text-white text-xs font-semibold rounded-full">
-                    Enrolled
-                  </div>
-                )}
-                {/* Waitlist badge */}
-                {!isEnrolled && course.status === CourseStatus.WAITLIST && (
-                  <div className="absolute top-3 left-3 px-3 py-1 bg-purple-600 text-white text-xs font-semibold rounded-full">
-                    Waitlist
-                  </div>
-                )}
-                {/* Live badge */}
-                {course.status === CourseStatus.PUBLISHED && (
-                  <div className="absolute top-3 right-3 px-3 py-1 bg-white border border-green-600 text-green-700 text-xs font-semibold rounded-full">
-                    Live
-                  </div>
-                )}
+                {/* Badges */}
+                <div className="absolute top-3 left-3 flex items-center gap-2">
+                  {/* Live badge */}
+                  {course.status === CourseStatus.PUBLISHED && (
+                    <div className="px-3 py-1 bg-green-600 text-white text-xs font-semibold rounded-full">
+                      Live
+                    </div>
+                  )}
+                  {/* Enrolled badge */}
+                  {isEnrolled && (
+                    <div className="px-3 py-1 bg-blue-700 text-white text-xs font-semibold rounded-full">
+                      Enrolled
+                    </div>
+                  )}
+                  {/* Waitlist badge */}
+                  {!isEnrolled && course.status === CourseStatus.WAITLIST && (
+                    <div className="px-3 py-1 bg-purple-600 text-white text-xs font-semibold rounded-full">
+                      Waitlist
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Right side - Content */}
