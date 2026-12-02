@@ -9,7 +9,9 @@ import {
   acceptSupportExpertInvite,
   acceptStakeholderInvite,
   acceptPartnerInvite,
+  getInviteAccountStatus,
 } from "../../services/api/course-invites";
+import { getMyPartnerProfile } from "../../services/api/partners";
 
 type InviteStatus = "loading" | "success" | "error";
 
@@ -43,15 +45,30 @@ export default function InviteAccept() {
     if (isLoading) return;
 
     if (!isAuthenticated) {
-      loginWithRedirect({
-        appState: { returnTo: role === "partner" ? "/partner/setup" : "/expert-onboarding" },
-        authorizationParams: { screen_hint: "signup" },
-      });
+      redirectToAuth(token, role);
       return;
     }
 
     acceptInvite(token, role);
   }, [isAuthenticated, isLoading, token, course, role, appInitialized]);
+
+  // Existing users go to Auth0's log-in screen, new users to sign-up. Partners
+  // come back to this page after auth so it can decide between accepting the
+  // invite (existing partner profile) and partner onboarding (no profile).
+  const redirectToAuth = async (inviteToken: string, inviteRole: string) => {
+    const accountStatus = await getInviteAccountStatus(inviteToken);
+    const hasAccount = accountStatus?.hasAccount ?? false;
+
+    loginWithRedirect({
+      appState: {
+        returnTo:
+          inviteRole === "partner"
+            ? `/invite/accept?${searchParams.toString()}`
+            : "/expert-onboarding",
+      },
+      authorizationParams: hasAccount ? {} : { screen_hint: "signup" },
+    });
+  };
 
   const acceptInvite = async (inviteToken: string, inviteRole: string | null) => {
     setStatus("loading");
@@ -61,7 +78,24 @@ export default function InviteAccept() {
       } else if (inviteRole === "stakeholder") {
         await acceptStakeholderInvite(inviteToken);
       } else if (inviteRole === "partner") {
+        // No partner profile yet → onboarding. The wizard accepts the invite
+        // (still in sessionStorage) once the profile is saved.
+        const hasPartnerProfile = await getMyPartnerProfile()
+          .then(() => true)
+          .catch((err) => {
+            if (err?.status === 404) return false;
+            throw new Error(err?.message || "Failed to load partner profile");
+          });
+        if (!hasPartnerProfile) {
+          navigate("/partner/setup", { replace: true });
+          return;
+        }
+
         await acceptPartnerInvite(inviteToken);
+        sessionStorage.removeItem("pendingInvite");
+        setStatus("success");
+        setTimeout(() => navigate("/partner/dashboard", { replace: true }), 2000);
+        return;
       } else {
         setStatus("error");
         setErrorMessage("Invalid invite role.");
@@ -72,9 +106,7 @@ export default function InviteAccept() {
       setStatus("success");
 
       setTimeout(() => {
-        navigate(inviteRole === "partner" ? "/partner/setup" : "/expert-onboarding", {
-          replace: true,
-        });
+        navigate("/expert-onboarding", { replace: true });
       }, 2000);
     } catch (err) {
       setStatus("error");

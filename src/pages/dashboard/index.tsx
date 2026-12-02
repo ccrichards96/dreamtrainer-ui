@@ -555,6 +555,18 @@ function DashboardContent({ slug, audience }: CourseDashboardProps) {
           </div>
         </motion.div>
 
+        {/* Course Title */}
+        {currentCourse?.name && (
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.05 }}
+            className="text-2xl font-semibold text-gray-900 mb-8"
+          >
+            {currentCourse.name}
+          </motion.h2>
+        )}
+
         {/* Score Progress Section - Only show if course has tests */}
         {tests.length > 0 && (startingScore !== null || currentScore !== null) && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
@@ -853,7 +865,6 @@ function DashboardContent({ slug, audience }: CourseDashboardProps) {
             transition={{ delay: 0.05 }}
             className="mb-8"
           >
-            <h2 className="text-2xl font-semibold text-gray-900 mb-2">{currentCourse.name}</h2>
             <p className="text-gray-600 mb-4">Select a section to continue learning</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {availableSections.map((section, index) => {

@@ -267,6 +267,25 @@ export const getInvitePrefillData = async (
 };
 
 /**
+ * Public lookup: does the invited email already have an account? Used by the
+ * invite landing page to choose Auth0's log-in vs sign-up screen. Returns
+ * null when the lookup fails (expired/used invite, network error).
+ */
+export const getInviteAccountStatus = async (
+  token: string
+): Promise<{ hasAccount: boolean } | null> => {
+  try {
+    const response = await apiClient.get<APIResponse<{ hasAccount: boolean }>>(
+      `/courses/invite/account-status`,
+      { params: { token } }
+    );
+    return response.data.data;
+  } catch {
+    return null;
+  }
+};
+
+/**
  * Get all partner invites for a course
  * GET /courses/:courseId/invites/partners
  */

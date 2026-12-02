@@ -314,6 +314,7 @@ const CourseEditor: React.FC<CourseEditorProps> = ({ course, onSave, onCancel })
         const res = await getUsersPaginated({
           search: partnerSearch.trim() || undefined,
           limit: 20,
+          isPartner: true,
         });
         const partners = res.users.filter((u) => u.partnerProfile && u.partnerProfile.id);
         setPartnerUsers(partners);

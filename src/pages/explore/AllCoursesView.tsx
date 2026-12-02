@@ -3,6 +3,9 @@ import { BookOpen, ArrowRight, Play } from "lucide-react";
 import { CourseStatus } from "../../types/modules";
 import { Course } from "../../types/modules";
 
+const truncate = (text: string, max: number) =>
+  text.length > max ? `${text.slice(0, max).trimEnd()}...` : text;
+
 interface AllCoursesViewProps {
   courses: Course[];
   /** IDs of courses the current user is enrolled in (shown with an "Enrolled" badge). */
@@ -73,6 +76,12 @@ export const AllCoursesView = ({ courses, enrolledCourseIds: enrolledIds = [] }:
                     Waitlist
                   </div>
                 )}
+                {/* Live badge */}
+                {course.status === CourseStatus.PUBLISHED && (
+                  <div className="absolute top-3 right-3 px-3 py-1 bg-white border border-green-600 text-green-700 text-xs font-semibold rounded-full">
+                    Live
+                  </div>
+                )}
               </div>
 
               {/* Right side - Content */}
@@ -80,8 +89,8 @@ export const AllCoursesView = ({ courses, enrolledCourseIds: enrolledIds = [] }:
                 {/* Title and subtitle */}
                 <div className="mb-4">
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">{course.name}</h2>
-                  <p className="text-sm text-gray-600">
-                    {course.description || "A comprehensive course to master your skills"}
+                  <p className="text-xl text-gray-600">
+                    {truncate(course.description || "A comprehensive course to master your skills", 500)}
                   </p>
                 </div>
 
