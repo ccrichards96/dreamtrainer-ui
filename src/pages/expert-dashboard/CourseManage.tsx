@@ -41,7 +41,7 @@ type ManageTab =
   | "curriculum"
   | "resources"
   | "experts"
-  | "stakeholders"
+  | "partners"
   | "affiliates"
   | "announcements"
   | "students"
@@ -108,7 +108,7 @@ const sidebarSections: SidebarSection[] = [
       { id: "students", label: "Students", icon: Users },
       { id: "student-leaders", label: "Student Leaders", icon: Users },
       { id: "experts", label: "Support Experts", icon: BookOpen },
-      { id: "stakeholders", label: "Partners", icon: BriefcaseIcon },
+      { id: "partners", label: "Partners", icon: BriefcaseIcon },
     ],
   },
   {
@@ -175,8 +175,8 @@ export default function CourseManage() {
         return <Resources />;
       case "experts":
         return <Expert />;
-      case "stakeholders":
-        return <ComingSoon title="Stakeholders — Coming Soon" />;
+      case "partners":
+        return <ComingSoon title="Partners — Coming Soon" />;
       case "affiliates":
         return <Affiliates />;
       case "announcements":
