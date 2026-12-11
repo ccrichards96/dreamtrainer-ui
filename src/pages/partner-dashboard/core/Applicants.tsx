@@ -6,6 +6,9 @@ import ApplicantsTable from "../applicants/ApplicantsTable";
 import ViewApplicationModal from "../applicants/ViewApplicationModal";
 import ViewProfileModal from "../applicants/ViewProfileModal";
 import ScheduleMeetingModal from "../applicants/ScheduleMeetingModal";
+import ConfirmApplicantActionModal, {
+  PendingApplicantAction,
+} from "../applicants/ConfirmApplicantActionModal";
 import { Applicant, ApplicantAction, ApplicantFilterValues } from "../applicants/types";
 import { statusConfig } from "../applicants/statusConfig";
 import { getCourseApplicants, updateApplicantStatus } from "../../../services/api/offers";
@@ -135,6 +138,8 @@ export default function Applicants() {
   const [viewingProfile, setViewingProfile] = useState<Applicant | null>(null);
   // Applicant whose "Schedule Meeting" modal is open (null = closed)
   const [schedulingApplicant, setSchedulingApplicant] = useState<Applicant | null>(null);
+  // Pending offer/decline action awaiting confirmation (null = closed)
+  const [confirmingAction, setConfirmingAction] = useState<PendingApplicantAction | null>(null);
 
   const filteredApplicants = useMemo(() => {
     return applicants.filter((applicant) => {
@@ -237,6 +242,10 @@ export default function Applicants() {
       setSchedulingApplicant(applicant);
       return;
     }
+    if (action === "submit_offer" || action === "move_to_not_selected") {
+      setConfirmingAction({ action, applicant });
+      return;
+    }
 
     const nextStatus = actionStatus[action];
     if (!nextStatus) return;
@@ -248,6 +257,15 @@ export default function Applicants() {
     const applicant = schedulingApplicant;
     setSchedulingApplicant(null);
     await applyStatusChange(applicant, "meeting_scheduled", meetingAt);
+  };
+
+  const handleConfirmAction = async () => {
+    if (!confirmingAction) return;
+    const { action, applicant } = confirmingAction;
+    setConfirmingAction(null);
+    const nextStatus = actionStatus[action];
+    if (!nextStatus) return;
+    await applyStatusChange(applicant, nextStatus);
   };
 
   return (
@@ -311,6 +329,12 @@ export default function Applicants() {
         applicant={schedulingApplicant}
         onClose={() => setSchedulingApplicant(null)}
         onConfirm={handleConfirmSchedule}
+      />
+
+      <ConfirmApplicantActionModal
+        pending={confirmingAction}
+        onClose={() => setConfirmingAction(null)}
+        onConfirm={handleConfirmAction}
       />
     </div>
   );

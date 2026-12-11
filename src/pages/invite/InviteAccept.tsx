@@ -134,7 +134,11 @@ export default function InviteAccept() {
         <div className="text-center">
           <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-gray-900 mb-2">Invitation Accepted</h2>
-          <p className="text-gray-600">Redirecting you to the course...</p>
+          <p className="text-gray-600">
+            {role === "partner"
+              ? "Redirecting you to your partner dashboard..."
+              : "Redirecting you to the course..."}
+          </p>
         </div>
       </div>
     );

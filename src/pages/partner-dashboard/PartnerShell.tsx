@@ -4,15 +4,13 @@ import DashboardLayout, { type SidebarItem } from "../expert-dashboard/Dashboard
 
 export type PartnerTab =
   | "get-started"
-  | "dashboard"
   | "offers"
   | "applicants"
   | "cohorts"
   | "support";
 
 export const partnerNavItems: SidebarItem[] = [
-  { id: "get-started", label: "Get Started", icon: Wand2 },
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { id: "get-started", label: "Start & Succeed", icon: Wand2 },
   { id: "offers", label: "Offers", icon: Tag },
   { id: "applicants", label: "Applicants", icon: Users },
   { id: "cohorts", label: "Cohorts", icon: GraduationCap },
