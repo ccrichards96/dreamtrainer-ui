@@ -83,10 +83,13 @@ function AccessDenied() {
 
 const sidebarSections: SidebarSection[] = [
   {
-    id: "setup",
-    label: "Course Planning",
+    id: "course-management",
+    label: "Course Management",
     items: [
-      { id: "plan", label: "Course Plan & Outcomes", icon: ClipboardList },
+      { id: "plan", label: "About This Course", icon: ClipboardList },
+      { id: "course-page-details", label: "Course Details", icon: FileText },
+      { id: "welcome-video", label: "Welcome Content", icon: Video },
+      { id: "announcements", label: "Announcements", icon: Megaphone },
       { id: "pricing", label: "Pricing", icon: DollarSign },
     ],
   },
@@ -100,27 +103,18 @@ const sidebarSections: SidebarSection[] = [
   },
   {
     id: "course-team",
-    label: "Team & Collaboration",
+    label: "Cohort Management",
     items: [
+      { id: "students", label: "Students", icon: Users },
+      { id: "student-leaders", label: "Student Leaders", icon: Users },
       { id: "experts", label: "Support Experts", icon: BookOpen },
-      { id: "stakeholders", label: "Stakeholders", icon: BriefcaseIcon },
+      { id: "stakeholders", label: "Partners", icon: BriefcaseIcon },
     ],
   },
   {
     id: "course-marketing",
     label: "Course Marketing",
     items: [{ id: "affiliates", label: "Referral Link & Affiliates", icon: Group }],
-  },
-  {
-    id: "course-management",
-    label: "Course Management",
-    items: [
-      { id: "welcome-video", label: "Welcome Content", icon: Video },
-      { id: "course-page-details", label: "Course Page Details", icon: FileText },
-      { id: "announcements", label: "Announcements", icon: Megaphone },
-      { id: "students", label: "Students", icon: Users },
-      { id: "student-leaders", label: "Student Leaders", icon: Users },
-    ],
   },
   {
     id: "publish",

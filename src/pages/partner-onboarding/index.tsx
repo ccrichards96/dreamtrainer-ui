@@ -120,20 +120,15 @@ export default function PartnerOnboarding() {
   const prevStep = () => setCurrentStep((step) => Math.max(step - 1, 1));
 
   const onComplete = async () => {
-    await refreshUserProfile();
-
     // If this wizard was reached via a course-partner invite link, link the
-    // partner to that course now that onboarding is finished, then drop them
-    // on the course instead of the generic dashboard.
+    // partner to that course now that onboarding is finished before sending
+    // them to their partner dashboard.
     const rawPendingInvite = sessionStorage.getItem("pendingInvite");
     if (rawPendingInvite) {
       try {
         const pendingInvite = JSON.parse(rawPendingInvite);
-        if (pendingInvite.role === "partner" && pendingInvite.token && pendingInvite.course) {
+        if (pendingInvite.role === "partner" && pendingInvite.token) {
           await acceptPartnerInvite(pendingInvite.token);
-          sessionStorage.removeItem("pendingInvite");
-          navigate(`/courses/${pendingInvite.course}`, { replace: true });
-          return;
         }
       } catch (error) {
         console.error("Failed to accept pending partner invite:", error);
@@ -141,6 +136,7 @@ export default function PartnerOnboarding() {
       sessionStorage.removeItem("pendingInvite");
     }
 
+    await refreshUserProfile();
     navigate("/partner/dashboard", { replace: true });
   };
 
