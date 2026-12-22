@@ -1,5 +1,5 @@
 /** Who the course dashboard is being shown to — drives copy and side effects. */
-export type DashboardAudience = "student" | "expert";
+export type DashboardAudience = "student" | "expert" | "partner";
 
 interface WelcomeStep {
   title: string;
@@ -15,6 +15,8 @@ interface AudienceConfig {
     steps: WelcomeStep[];
   };
   firstVisitStorageKey: string;
+  notEnrolledTitle: string;
+  notEnrolledMessage: string;
 }
 
 export const audienceConfig: Record<DashboardAudience, AudienceConfig> = {
@@ -23,6 +25,8 @@ export const audienceConfig: Record<DashboardAudience, AudienceConfig> = {
     helpHeading: (name) => `Want to schedule time with ${name}?`,
     welcomeTitle: "Welcome Student!",
     firstVisitStorageKey: "hasVisitedDashboard",
+    notEnrolledTitle: "Access Denied",
+    notEnrolledMessage: "You are not enrolled in this course.",
   },
   expert: {
     welcomeVideoLabel: "Watch Your Expert Welcome Video!",
@@ -57,5 +61,17 @@ export const audienceConfig: Record<DashboardAudience, AudienceConfig> = {
       ],
     },
     firstVisitStorageKey: "hasVisitedExpertDashboard",
+    notEnrolledTitle: "Start your expert orientation",
+    notEnrolledMessage:
+      "We couldn't set up your expert orientation course. Refresh the page, or view the course below.",
+  },
+  partner: {
+    welcomeVideoLabel: "Watch Your Partner Welcome Video!",
+    helpHeading: (name) => `Get help from ${name} of Dream Trainer`,
+    welcomeTitle: "Welcome Partner!",
+    firstVisitStorageKey: "hasVisitedPartnerDashboard",
+    notEnrolledTitle: "Start your partner orientation",
+    notEnrolledMessage:
+      "We couldn't set up your partner orientation course. Refresh the page, or view the course below.",
   },
 };
