@@ -27,7 +27,7 @@ export default function PartnerDashboard() {
     : "dashboard";
 
   return (
-    <PartnerShell activeTab={activeTab}>
+    <PartnerShell activeTab={activeTab} fullBleed={activeTab === "get-started"}>
       {activeTab === "get-started" && <GetStarted />}
       {activeTab === "dashboard" && <Dashboard />}
       {activeTab === "offers" && <Offers />}

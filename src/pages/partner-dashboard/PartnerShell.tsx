@@ -1,44 +1,85 @@
-import { useNavigate } from "react-router-dom";
 import { Wand2, LayoutDashboard, Tag, Users, GraduationCap, HelpCircle } from "lucide-react";
-import DashboardLayout, { type SidebarItem } from "../expert-dashboard/DashboardLayout";
+import DashboardSidebarLayout, {
+  type DashboardNavItem,
+} from "../../components/dashboard/DashboardSidebarLayout";
 
 export type PartnerTab =
   | "get-started"
+  | "dashboard"
   | "offers"
   | "applicants"
   | "cohorts"
   | "support";
 
-export const partnerNavItems: SidebarItem[] = [
-  { id: "get-started", label: "Start & Succeed", icon: Wand2 },
-  { id: "offers", label: "Offers", icon: Tag },
-  { id: "applicants", label: "Applicants", icon: Users },
-  { id: "cohorts", label: "Cohorts", icon: GraduationCap },
-  { id: "support", label: "Support", icon: HelpCircle },
+export const partnerNavItems: DashboardNavItem[] = [
+  {
+    id: "get-started",
+    label: "Get Started",
+    icon: Wand2,
+    to: "/partner/dashboard/get-started",
+    match: ["/partner/dashboard/get-started"],
+  },
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    to: "/partner/dashboard",
+    match: ["/partner/dashboard", "/partner/dashboard/dashboard"],
+  },
+  {
+    id: "offers",
+    label: "Offers",
+    icon: Tag,
+    to: "/partner/dashboard/offers",
+    match: [
+      "/partner/dashboard/offers",
+      "/partner/dashboard/offers/new",
+      "/partner/dashboard/offers/:id/edit",
+    ],
+  },
+  {
+    id: "applicants",
+    label: "Applicants",
+    icon: Users,
+    to: "/partner/dashboard/applicants",
+    match: ["/partner/dashboard/applicants"],
+  },
+  {
+    id: "cohorts",
+    label: "Cohorts",
+    icon: GraduationCap,
+    to: "/partner/dashboard/cohorts",
+    match: ["/partner/dashboard/cohorts"],
+  },
+  {
+    id: "support",
+    label: "Support",
+    icon: HelpCircle,
+    to: "/partner/dashboard/support",
+    match: ["/partner/dashboard/support"],
+  },
 ];
 
 interface PartnerShellProps {
-  activeTab: PartnerTab;
+  activeTab?: PartnerTab;
+  /** Skip the outer padded wrapper so full-bleed views (e.g. CourseDashboard) manage their own layout. */
+  fullBleed?: boolean;
   children: React.ReactNode;
 }
 
 /**
- * Shared layout for all partner dashboard screens — renders the sidebar and
- * routes tab clicks back to the dashboard tabs. Detail pages (e.g. offer
- * editor) reuse this so the sidebar stays consistent.
+ * Shared layout for all partner dashboard screens — renders the collapsible
+ * role sidebar. Detail pages (e.g. offer editor) reuse this so the sidebar
+ * stays consistent.
  */
-export default function PartnerShell({ activeTab, children }: PartnerShellProps) {
-  const navigate = useNavigate();
-
+export default function PartnerShell({ fullBleed = false, children }: PartnerShellProps) {
   return (
-    <DashboardLayout
-      items={partnerNavItems}
-      activeTab={activeTab}
-      onTabChange={(id) => navigate(`/partner/dashboard/${id}`)}
-      title="Partner Dashboard"
-      breadcrumbRoot="Partner Dashboard"
-    >
-      {children}
-    </DashboardLayout>
+    <DashboardSidebarLayout title="Partner Dashboard" items={partnerNavItems}>
+      {fullBleed ? (
+        children
+      ) : (
+        <div className="w-full px-4 sm:px-6 md:px-10 py-6">{children}</div>
+      )}
+    </DashboardSidebarLayout>
   );
 }

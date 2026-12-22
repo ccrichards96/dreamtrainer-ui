@@ -32,7 +32,12 @@ import SupportMessageForm from "../../components/forms/SupportMessageForm";
 import { Section } from "../../types/modules";
 import { CourseAsset, AssetType } from "../../types/course-assets";
 import { getCourseBySlug, getCourseSectionsBySlug } from "../../services/api/modules";
-import { isEnrolledInCourse, enrollInExpertOnboarding } from "../../services/api/enrollment";
+import {
+  isEnrolledInCourse,
+  enrollInCourse,
+  enrollInFreeCourse,
+  enrollInExpertOnboarding,
+} from "../../services/api/enrollment";
 import { useApp } from "../../contexts/useAppContext";
 import { getPlainTextLength, sanitizeHtml } from "../../utils/htmlSanitizer";
 import posthog from "posthog-js";
@@ -382,14 +387,25 @@ function DashboardContent({ slug, audience }: CourseDashboardProps) {
         // Check enrollment — admins can access any course dashboard
         if (userProfile?.role !== "admin") {
           let enrolled = await isEnrolledInCourse(courseData.id);
-          // Experts are auto-enrolled in their onboarding course — backfill if missing
-          if (!enrolled && !isStudent) {
+          // Experts and partners are auto-enrolled in their respective onboarding courses if missing
+          if (!enrolled && audience === "expert") {
             enrolled = await enrollInExpertOnboarding()
               .then(() => true)
               .catch((err) => {
                 console.error("Expert onboarding auto-enrollment failed:", err);
                 return false;
               });
+          } else if (!enrolled && audience === "partner") {
+            enrolled = await enrollInFreeCourse(courseData.id)
+              .then(() => true)
+              .catch(() =>
+                enrollInCourse(courseData.id)
+                  .then(() => true)
+                  .catch((err) => {
+                    console.error("Partner onboarding auto-enrollment failed:", err);
+                    return false;
+                  })
+              );
           }
           if (!enrolled) {
             setEnrollmentStatus("not-enrolled");
@@ -489,13 +505,9 @@ function DashboardContent({ slug, audience }: CourseDashboardProps) {
             <div className="text-center">
               <AlertCircle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
               <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                {isStudent ? "Access Denied" : "Start your expert orientation"}
+                {copy.notEnrolledTitle}
               </h2>
-              <p className="text-gray-600 mb-6">
-                {isStudent
-                  ? "You are not enrolled in this course."
-                  : "We couldn't set up your expert orientation course. Refresh the page, or view the course below."}
-              </p>
+              <p className="text-gray-600 mb-6">{copy.notEnrolledMessage}</p>
               <a
                 href={`/courses/${slug}`}
                 className="bg-[#c5a8de] text-white px-6 py-2 rounded-lg hover:bg-[#b399d6] transition-colors inline-block"
@@ -1017,7 +1029,7 @@ function DashboardContent({ slug, audience }: CourseDashboardProps) {
 }
 
 /** Course dashboard (welcome, announcements, sections, DreamFlow) with the contexts it needs.
- * Rendered inside a role's sidebar layout — students for their courses, experts for onboarding. */
+ * Rendered inside a role's sidebar layout — students for their courses, experts and partners for onboarding. */
 export function CourseDashboard({ slug, audience }: CourseDashboardProps) {
   return (
     <DashboardProvider>
