@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useMatch, useNavigate, useParams } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
 import { Loader2 } from "lucide-react";
 import StudentDashboardLayout from "../dashboard/StudentDashboardLayout";
 import ExploreOffers from "./ExploreOffers";
@@ -35,9 +36,16 @@ const seedStatuses = (
 export default function StudentOffers() {
   const navigate = useNavigate();
   const { tab } = useParams<{ tab?: string }>();
+  const { isAuthenticated, isLoading: authLoading, loginWithRedirect } = useAuth0();
+  // /offers/my-offers is its own (protected) route, so it carries no :tab param.
+  const isMyOffersRoute = useMatch("/offers/my-offers") !== null;
 
   // Determine active tab (fallback to explore)
-  const activeTab: Tab = validTabs.includes(tab as Tab) ? (tab as Tab) : "explore";
+  const activeTab: Tab = isMyOffersRoute
+    ? "my-offers"
+    : validTabs.includes(tab as Tab)
+      ? (tab as Tab)
+      : "explore";
 
   // All active offers on the platform (GET /offers)
   const [offers, setOffers] = useState<StudentOffer[]>([]);
@@ -62,11 +70,17 @@ export default function StudentOffers() {
   const [applyingOffer, setApplyingOffer] = useState<StudentOffer | null>(null);
 
   useEffect(() => {
+    // Wait for Auth0 so signed-in users get their applied state and `studentPassed`.
+    if (authLoading) return;
     const fetchData = async () => {
       try {
         setLoading(true);
         setError(null);
-        const [offersData, applications] = await Promise.all([getOffers(), getMyApplications()]);
+        // Guests can browse offers; only signed-in users have applications to load.
+        const [offersData, applications] = await Promise.all([
+          getOffers(),
+          isAuthenticated ? getMyApplications() : Promise.resolve<MyOfferApplication[]>([]),
+        ]);
         setOffers(offersData.map(toStudentOffer));
         setMyApplications(applications);
         setAppStatuses(seedStatuses(applications));
@@ -78,7 +92,7 @@ export default function StudentOffers() {
       }
     };
     fetchData();
-  }, []);
+  }, [authLoading, isAuthenticated]);
 
   // Re-pull the authoritative application list after an apply/withdraw so both tabs stay in sync.
   const refreshApplications = async () => {
@@ -133,6 +147,14 @@ export default function StudentOffers() {
   // Applying is a two-step flow: open the submission modal, then submit with any
   // documents the student attached there.
   const handleApply = (id: string) => {
+    if (!isAuthenticated) {
+      // Guests browse freely; applying needs an account, so send them to sign up and back.
+      loginWithRedirect({
+        authorizationParams: { screen_hint: "signup" },
+        appState: { returnTo: "/offers/explore" },
+      });
+      return;
+    }
     if (busyIds.includes(id) || appliedIds.includes(id)) return;
     const offer = resolveOffer(id);
     if (!offer) {

@@ -21,7 +21,6 @@ import {
   CoursePlan,
   Pricing,
   Curriculum,
-  Resources,
   Review,
   Launch,
   WelcomeVideo,
@@ -39,7 +38,6 @@ type ManageTab =
   | "plan"
   | "pricing"
   | "curriculum"
-  | "resources"
   | "experts"
   | "partners"
   | "affiliates"
@@ -52,7 +50,7 @@ type ManageTab =
   | "preview"
   | "launch";
 
-const SUPPORT_EXPERT_TABS: ManageTab[] = ["curriculum", "resources", "announcements", "students"];
+const SUPPORT_EXPERT_TABS: ManageTab[] = ["curriculum", "announcements", "students"];
 
 function ComingSoon({ title }: { title: string }) {
   return (
@@ -96,10 +94,7 @@ const sidebarSections: SidebarSection[] = [
   {
     id: "content",
     label: "Course Content",
-    items: [
-      { id: "curriculum", label: "Curriculum", icon: BookOpen },
-      { id: "resources", label: "Resources", icon: FileText },
-    ],
+    items: [{ id: "curriculum", label: "Curriculum", icon: BookOpen }],
   },
   {
     id: "course-team",
@@ -171,8 +166,6 @@ export default function CourseManage() {
         return <Pricing />;
       case "curriculum":
         return <Curriculum />;
-      case "resources":
-        return <Resources />;
       case "experts":
         return <Expert />;
       case "partners":

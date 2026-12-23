@@ -77,9 +77,9 @@ export default function Navigation() {
   const navItems: NavItem[] = [
     { label: "Home", to: "/", end: true },
     { label: "Courses", to: "/courses", end: true },
-    ...(isAuthenticated ? [{ label: "Offers", to: "/offers" }] : []),
+    // Explore Offers is public; applying (and My Offers) still requires an account
+    { label: "Offers", to: "/offers" },
     ...BECOME_LINKS,
-    // Offers require an account
     { label: "Contact Us", to: "/site/contact-us" },
   ];
 

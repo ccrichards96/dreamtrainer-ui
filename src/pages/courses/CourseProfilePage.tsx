@@ -14,6 +14,7 @@ import { isEnrolledInCourse } from "../../services/api/enrollment";
 import { useCheckoutContext } from "../../contexts";
 import ExpertProfileCard from "../../components/ExpertProfileCard";
 import CourseSectionsPreview from "../../components/CourseSectionsPreview";
+import CourseOffersCarousel from "../../components/CourseOffersCarousel";
 import { CourseStatus } from "../../types/modules";
 import { Course } from "../../types/modules";
 import { CoursePricing } from "../../types/billing";
@@ -281,6 +282,9 @@ export default function CourseProfilePage() {
                 </div>
               </div>
             )}
+
+            {/* Offers connected to this course */}
+            <CourseOffersCarousel courseId={course.id} />
 
             {/* Expert Profile Card */}
             {course.expertProfile && <ExpertProfileCard expertProfile={course.expertProfile} />}

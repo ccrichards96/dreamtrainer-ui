@@ -208,14 +208,16 @@ function App() {
                             />
                           </Route>
 
+                          {/* My Offers needs an account; Explore Offers is public */}
                           <Route
-                            path="/offers/:tab?"
+                            path="/offers/my-offers"
                             element={
                               <ProtectedRoute>
                                 <StudentOffers />
                               </ProtectedRoute>
                             }
                           />
+                          <Route path="/offers/:tab?" element={<StudentOffers />} />
 
                           <Route path="/experts/:slug" element={<ExpertProfilePage />} />
                           <Route
